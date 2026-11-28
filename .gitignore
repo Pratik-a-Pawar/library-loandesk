@@ -221,3 +221,22 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+
+
+
+
+# Project-specific: never publish local  databases
+*.db
+*.sqlite3
+
+
+
+
+
+
+
+
+
+

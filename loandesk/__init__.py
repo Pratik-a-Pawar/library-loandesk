@@ -1,7 +1,7 @@
 import os
 
 from flask import Flask, redirect, render_template, url_for
-from flask_login import login_user
+from flask_login import login_required, login_user, logout_user
 
 from .extensions import csrf, db, login_manager
 from .forms import LoginForm
@@ -20,6 +20,7 @@ def create_app():
     db.init_app(app)
     csrf.init_app(app)
     login_manager.init_app(app)
+    login_manager.login_view = "login"
 
     from .models import Loan, User
 
@@ -56,5 +57,16 @@ def create_app():
             error = "Invalid username or password."
 
         return render_template("login.html", form=form, error=error)
+
+    @app.route("/loans")
+    @login_required
+    def loans():
+        return "Your loan requests will appear here."
+
+    @app.route("/logout", methods=["POST"])
+    @login_required
+    def logout():
+        logout_user()
+        return redirect(url_for("login"))
 
     return app

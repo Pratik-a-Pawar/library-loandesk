@@ -230,6 +230,7 @@ __marimo__/
 # Project-specific: never publish local  databases
 *.db
 *.sqlite3
+.vscode/
 
 
 

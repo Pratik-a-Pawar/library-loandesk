@@ -1,8 +1,10 @@
 import os
 
-from flask import Flask, render_template
+from flask import Flask, redirect, render_template, url_for
+from flask_login import login_user
 
-from .extensions import csrf, db
+from .extensions import csrf, db, login_manager
+from .forms import LoginForm
 
 
 def create_app():
@@ -17,8 +19,13 @@ def create_app():
 
     db.init_app(app)
     csrf.init_app(app)
+    login_manager.init_app(app)
 
-    from .models import Loan
+    from .models import Loan, User
+
+    @login_manager.user_loader
+    def load_user(user_id):
+        return db.session.get(User, int(user_id))
 
     with app.app_context():
         db.create_all()
@@ -31,5 +38,23 @@ def create_app():
     @app.route("/about")
     def about():
         return "LoanDesk helps members request books."
+
+    @app.route("/login", methods=["GET", "POST"])
+    def login():
+        form = LoginForm()
+        error = None
+
+        if form.validate_on_submit():
+            user = db.session.execute(
+                db.select(User).filter_by(username=form.username.data)
+            ).scalar_one_or_none()
+
+            if user is not None and user.check_password(form.password.data):
+                login_user(user)
+                return redirect(url_for("home"))
+
+            error = "Invalid username or password."
+
+        return render_template("login.html", form=form, error=error)
 
     return app

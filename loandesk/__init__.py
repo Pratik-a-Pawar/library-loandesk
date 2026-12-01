@@ -5,7 +5,7 @@ from flask_login import login_required, login_user, logout_user
 
 from .extensions import csrf, db, login_manager
 from .forms import LoginForm
-
+from .seed import seed_demo_command
 
 def create_app():
     app = Flask(__name__)
@@ -19,6 +19,7 @@ def create_app():
 
     db.init_app(app)
     csrf.init_app(app)
+    app.cli.add_command(seed_demo_command)
     login_manager.init_app(app)
     login_manager.login_view = "login"
 
@@ -70,3 +71,4 @@ def create_app():
         return redirect(url_for("login"))
 
     return app
+ 

@@ -4,7 +4,8 @@ from flask.cli import with_appcontext
 from .extensions import db
 from .models import Book, User
 
-DEMO_PASSWORD = "Dummy-Pass-123"
+# Accepted risk (Bandit B105): synthetic demo-only password for local dummy accounts.
+DEMO_PASSWORD = "Dummy-Pass-123"  # nosec B105
 DEMO_USERS = [("member_a", "member"), ("member_b", "member"), ("librarian_1", "librarian")]
 DEMO_BOOKS = ["Demo Book One", "Demo Book Two", "Demo Book Three"]
 
@@ -32,4 +33,3 @@ def seed_demo_command():
         click.echo("Demo users and books created.")
     else:
         click.echo("Data already present; nothing changed.")
-        

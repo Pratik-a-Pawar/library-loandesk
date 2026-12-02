@@ -9,7 +9,11 @@
   <p>Status: {{ loan.status }}</p>
   <p>Note: {{ loan.note }}</p>
   {% if loan.status == "pending" %}
-  <p><a href="{{ url_for('edit_loan', loan_id=loan.id) }}">Edit note</a></p>
+    <p><a href="{{ url_for('edit_loan', loan_id=loan.id) }}">Edit note</a></p>
+    <form method="post" action="{{ url_for('delete_loan', loan_id=loan.id) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Delete request</button>
+    </form>
   {% endif %}
   <p><a href="{{ url_for('loans') }}">Back to my requests</a></p>
 </body>

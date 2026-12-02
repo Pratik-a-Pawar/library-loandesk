@@ -95,6 +95,20 @@ def create_app():
             return redirect(url_for("loan_detail", loan_id=loan.id))
         return render_template("loan_edit.html", loan=loan, form=form)
 
+    @app.route("/loans/<int:loan_id>/delete", methods=["POST"])
+    @login_required
+    def delete_loan(loan_id):
+        loan = db.session.scalar(
+            db.select(Loan).filter_by(id=loan_id, user_id=current_user.id)
+        )
+        if loan is None:
+            abort(404)
+        if loan.status != "pending":
+            abort(409)
+        db.session.delete(loan)
+        db.session.commit()
+        return redirect(url_for("loans"))
+
     @app.route("/logout", methods=["POST"])
     @login_required
     def logout():

@@ -1,10 +1,11 @@
 import os
 
-from flask import Flask, abort, redirect, render_template, url_for
+from flask import Flask, abort, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
 from .extensions import csrf, db, login_manager
 from .forms import LoanForm, LoginForm, NoteForm
+from .security import role_required
 from .seed import seed_demo_command
 
 
@@ -80,6 +81,7 @@ def create_app():
 
     @app.route("/loans/<int:loan_id>/edit", methods=["GET", "POST"])
     @login_required
+    @role_required("member")
     def edit_loan(loan_id):
         loan = db.session.scalar(
             db.select(Loan).filter_by(id=loan_id, user_id=current_user.id)
@@ -97,6 +99,7 @@ def create_app():
 
     @app.route("/loans/<int:loan_id>/delete", methods=["POST"])
     @login_required
+    @role_required("member")
     def delete_loan(loan_id):
         loan = db.session.scalar(
             db.select(Loan).filter_by(id=loan_id, user_id=current_user.id)
@@ -109,6 +112,31 @@ def create_app():
         db.session.commit()
         return redirect(url_for("loans"))
 
+    @app.route("/review")
+    @login_required
+    @role_required("librarian")
+    def review_queue():
+        pending = db.session.scalars(
+            db.select(Loan).filter_by(status="pending").order_by(Loan.id)
+        ).all()
+        return render_template("review.html", loans=pending)
+
+    @app.route("/loans/<int:loan_id>/decision", methods=["POST"])
+    @login_required
+    @role_required("librarian")
+    def decide_loan(loan_id):
+        decision = request.form.get("decision")
+        if decision not in ("approved", "rejected"):
+            abort(400)
+        loan = db.session.get(Loan, loan_id)
+        if loan is None:
+            abort(404)
+        if loan.status != "pending":
+            abort(409)
+        loan.status = decision
+        db.session.commit()
+        return redirect(url_for("review_queue"))
+
     @app.route("/logout", methods=["POST"])
     @login_required
     def logout():
@@ -117,6 +145,7 @@ def create_app():
 
     @app.route("/loans/new", methods=["GET", "POST"])
     @login_required
+    @role_required("member")
     def new_loan():
         form = LoanForm()
         form.book_id.choices = [

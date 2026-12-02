@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Review queue</title>
+</head>
+<body>
+  <h1>Pending requests</h1>
+  <p>Signed in as {{ current_user.username }}.</p>
+  <table>
+    <thead>
+      <tr><th>ID</th><th>Member</th><th>Book</th><th>Note</th><th>Decision</th></tr>
+    </thead>
+    <tbody>
+      {% for loan in loans %}
+      <tr>
+        <td>{{ loan.id }}</td>
+        <td>{{ loan.user.username }}</td>
+        <td>{{ loan.book.title }}</td>
+        <td>{{ loan.note }}</td>
+        <td>
+          <form method="post" action="{{ url_for('decide_loan', loan_id=loan.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" name="decision" value="approved">Approve</button>
+            <button type="submit" name="decision" value="rejected">Reject</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">No pending requests.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <form method="post" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">Sign out</button>
+  </form>
+</body>
+</html>

@@ -9,7 +9,7 @@ from .security import role_required
 from .seed import seed_demo_command
 
 
-def create_app():
+def create_app(test_config=None):
     app = Flask(__name__)
 
     secret_key = os.environ.get("SECRET_KEY")
@@ -18,6 +18,8 @@ def create_app():
 
     app.config["SECRET_KEY"] = secret_key
     app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///loandesk.db"
+    if test_config:
+        app.config.update(test_config)
 
     db.init_app(app)
     csrf.init_app(app)

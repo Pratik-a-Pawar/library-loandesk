@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Request {{ loan.id }}</title>
+</head>
+<body>
+  <h1>{{ loan.book.title }}</h1>
+  <p>Status: {{ loan.status }}</p>
+  <p>Note: {{ loan.note }}</p>
+  <p><a href="{{ url_for('loans') }}">Back to my requests</a></p>
+</body>
+</html>

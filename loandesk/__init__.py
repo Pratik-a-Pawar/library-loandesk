@@ -1,6 +1,6 @@
 import os
 
-from flask import Flask, redirect, render_template, url_for
+from flask import Flask, abort, redirect, render_template, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
 from .extensions import csrf, db, login_manager
@@ -63,7 +63,20 @@ def create_app():
     @app.route("/loans")
     @login_required
     def loans():
-        return "Your loan requests will appear here."
+        my_loans = db.session.scalars(
+            db.select(Loan).filter_by(user_id=current_user.id).order_by(Loan.id.desc())
+        ).all()
+        return render_template("loans.html", loans=my_loans)
+
+    @app.route("/loans/<int:loan_id>")
+    @login_required
+    def loan_detail(loan_id):
+        loan = db.session.scalar(
+            db.select(Loan).filter_by(id=loan_id, user_id=current_user.id)
+        )
+        if loan is None:
+            abort(404)
+        return render_template("loan_detail.html", loan=loan)
 
     @app.route("/logout", methods=["POST"])
     @login_required

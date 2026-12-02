@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>My requests</title>
+</head>
+<body>
+  <h1>My requests</h1>
+  <p>Signed in as {{ current_user.username }}.</p>
+  <table>
+    <thead>
+      <tr><th>Book</th><th>Note</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      {% for loan in loans %}
+      <tr>
+        <td><a href="{{ url_for('loan_detail', loan_id=loan.id) }}">{{ loan.book.title }}</a></td>
+        <td>{{ loan.note }}</td>
+        <td>{{ loan.status }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="3">No requests yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p><a href="{{ url_for('new_loan') }}">Request a book</a> | <a href="{{ url_for('home') }}">Catalogue</a></p>
+  <form method="post" action="{{ url_for('logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">Sign out</button>
+  </form>
+</body>
+</html>

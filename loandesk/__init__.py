@@ -1,11 +1,12 @@
 import os
 
 from flask import Flask, redirect, render_template, url_for
-from flask_login import login_required, login_user, logout_user
+from flask_login import current_user, login_required, login_user, logout_user
 
 from .extensions import csrf, db, login_manager
-from .forms import LoginForm
+from .forms import LoanForm, LoginForm
 from .seed import seed_demo_command
+
 
 def create_app():
     app = Flask(__name__)
@@ -23,7 +24,7 @@ def create_app():
     login_manager.init_app(app)
     login_manager.login_view = "login"
 
-    from .models import Loan, User
+    from .models import Book, Loan, User
 
     @login_manager.user_loader
     def load_user(user_id):
@@ -34,8 +35,8 @@ def create_app():
 
     @app.route("/")
     def home():
-        loan = db.session.get(Loan, 1)
-        return render_template("loan.html", loan=loan)
+        books = db.session.scalars(db.select(Book).order_by(Book.title)).all()
+        return render_template("catalogue.html", books=books)
 
     @app.route("/about")
     def about():
@@ -70,5 +71,23 @@ def create_app():
         logout_user()
         return redirect(url_for("login"))
 
+    @app.route("/loans/new", methods=["GET", "POST"])
+    @login_required
+    def new_loan():
+        form = LoanForm()
+        form.book_id.choices = [
+            (book.id, book.title)
+            for book in db.session.scalars(db.select(Book).order_by(Book.title))
+        ]
+        if form.validate_on_submit():
+            loan = Loan(
+                user_id=current_user.id,
+                book_id=form.book_id.data,
+                note=form.note.data or "",
+            )
+            db.session.add(loan)
+            db.session.commit()
+            return redirect(url_for("loans"))
+        return render_template("loan_new.html", form=form)
+
     return app
- 

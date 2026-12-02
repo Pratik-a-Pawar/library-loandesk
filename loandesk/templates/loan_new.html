@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Request a book</title>
+</head>
+<body>
+  <h1>Request a book</h1>
+  <form method="post" action="{{ url_for('new_loan') }}" novalidate>
+    {{ form.hidden_tag() }}
+    <p>{{ form.book_id.label }} {{ form.book_id() }}
+      {% for error in form.book_id.errors %}<span role="alert">{{ error }}</span>{% endfor %}</p>
+    <p>{{ form.note.label }} {{ form.note(rows=4, cols=40) }}
+      {% for error in form.note.errors %}<span role="alert">{{ error }}</span>{% endfor %}</p>
+    <p>{{ form.submit() }}</p>
+  </form>
+  <p><a href="{{ url_for('home') }}">Back to catalogue</a></p>
+</body>
+</html>

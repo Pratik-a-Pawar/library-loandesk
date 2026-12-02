@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Library LoanDesk</title>
+</head>
+<body>
+  <h1>Library catalogue</h1>
+  <ul>
+    {% for book in books %}
+    <li>{{ book.title }}</li>
+    {% else %}
+    <li>No books yet.</li>
+    {% endfor %}
+  </ul>
+  {% if current_user.is_authenticated %}
+  <p><a href="{{ url_for('loans') }}">My requests</a></p>
+  {% else %}
+  <p><a href="{{ url_for('login') }}">Sign in</a></p>
+  {% endif %}
+</body>
+</html>

@@ -11,3 +11,9 @@ class LoanForm(FlaskForm):
     book_id = SelectField("Book", coerce=int)
     note = TextAreaField("Note", validators=[Length(max=500)])
     submit = SubmitField("Request book")
+
+class NoteForm(FlaskForm):
+    note = TextAreaField("Note", validators=[Length(max=500)])
+    submit = SubmitField("Save note")
+
+    

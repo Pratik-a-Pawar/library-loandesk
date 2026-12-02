@@ -4,7 +4,7 @@ from flask import Flask, abort, redirect, render_template, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
 from .extensions import csrf, db, login_manager
-from .forms import LoanForm, LoginForm
+from .forms import LoanForm, LoginForm, NoteForm
 from .seed import seed_demo_command
 
 
@@ -77,6 +77,23 @@ def create_app():
         if loan is None:
             abort(404)
         return render_template("loan_detail.html", loan=loan)
+
+    @app.route("/loans/<int:loan_id>/edit", methods=["GET", "POST"])
+    @login_required
+    def edit_loan(loan_id):
+        loan = db.session.scalar(
+            db.select(Loan).filter_by(id=loan_id, user_id=current_user.id)
+        )
+        if loan is None:
+            abort(404)
+        if loan.status != "pending":
+            abort(409)
+        form = NoteForm(obj=loan)
+        if form.validate_on_submit():
+            loan.note = form.note.data or ""
+            db.session.commit()
+            return redirect(url_for("loan_detail", loan_id=loan.id))
+        return render_template("loan_edit.html", loan=loan, form=form)
 
     @app.route("/logout", methods=["POST"])
     @login_required

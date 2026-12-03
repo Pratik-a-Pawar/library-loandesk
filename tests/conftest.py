@@ -1,3 +1,5 @@
+import re
+
 import pytest
 
 from loandesk import create_app
@@ -50,3 +52,13 @@ def make_loan(app):
             return loan.id
 
     return create
+
+
+@pytest.fixture
+def csrf_token(app):
+    def get(client, path="/loans"):
+        app.config["WTF_CSRF_ENABLED"] = True
+        html = client.get(path).get_data(as_text=True)
+        return re.search(r'name="csrf_token"[^>]*value="([^"]+)"', html).group(1)
+
+    return get

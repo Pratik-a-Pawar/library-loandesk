@@ -32,6 +32,7 @@ library-loandesk/
     security.py       Decorator that returns 403 unless the user has the given role
     seed.py           synthetic demo users and books
     templates/        Jinja pages for the catalogue, login, loans and review
+    static/           style.css, basic page styling
   tests/              pytest suite, one file per area, plus conftest.py fixtures
   docs/               requirements.md and design.md
   .env.example        settings template with a placeholder key

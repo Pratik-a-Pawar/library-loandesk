@@ -28,7 +28,7 @@ Each requirement describes an outcome that can be checked with a pass or fail re
 | SR-06 | Credential storage       | The app shall store every user password only as a salted hash and never as plain text.                                                                                                                                           | Create two dummy accounts with the same password. Read both stored password values from the database. Expect neither to equal the password, and expect the two stored values to differ from each other.                                                                                                                                                                    | Verified |
 | SR-07 | Request lifecycle        | The app shall allow a member to edit the note on or delete their own loan request only while its status is `pending`. For an `approved` or `rejected` request, the app shall return HTTP 409 and leave the stored row unchanged. | As a member, edit the note on your own pending request and confirm the new note is saved. Then delete the request and confirm its row is removed. Attempt both actions on your own approved and rejected requests, using a valid CSRF token for each submission. Expect HTTP 409 for all four attempts and confirm both rows still exist with their original values.       | Verified |
 
-### Test evidence (2 Dec 2026, `python -m pytest -q`: 76 passed)
+### Test evidence (4 Dec 2026, `python -m pytest -q`: 76 passed)
 
 - SR-01: test_sr01_signed_out_page_redirects_to_sign_in, test_sr01_signed_out_form_redirects_and_changes_nothing
 - SR-02: test_sr02_other_members_request_is_hidden_with_valid_token

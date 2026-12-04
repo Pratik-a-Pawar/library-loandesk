@@ -122,4 +122,19 @@ Each row names a control, the weakness it closes and where to find it.
 
 ## Testing & Findings
 
-Planned.
+Tools: pytest 8.4.1 with the Flask test client, and Bandit 1.9.4 for static analysis. Both are in `requirements-dev.txt`.
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+python -m bandit -r loandesk
+```
+
+Results on 4 Dec 2026: 76 tests passed. Bandit reported no open findings.
+
+Findings:
+
+- Bandit flagged the demo password in `loandesk/seed.py` as B105 (hardcoded password). It is a synthetic value for local demo accounts, so I accepted it with `# nosec B105` and a comment explaining why.
+- A test showed that `/review` returned 403 to everyone, librarians included, because of how the decorators were stacked. I fixed it, and Bandit had not flagged it. This is why I use tests and static analysis together.
+
+Limits: all data is synthetic, tests use an in-memory database and the Flask test client, and this is not a penetration test. Bandit reads code only, so it cannot find logic flaws.

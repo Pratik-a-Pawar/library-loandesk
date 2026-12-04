@@ -107,7 +107,18 @@ A member who opens `/review` gets a 403 error. Signing out is a POST request wit
 
 ## Security Improvements
 
-Planned.
+Each row names a control, the weakness it closes and where to find it.
+
+| Control                                      | Weakness it closes                                      | Where in the code                                                                                                                                      |
+| -------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Sign-in required on loan pages               | Anonymous access to loan data                           | `@login_required` on the loan routes in `loandesk/__init__.py`                                                                                         |
+| Ownership check on view, edit and delete     | One member reading or changing another member's request | `user_id=current_user.id` query filter, then `abort(404)` if no row matches, in `loan_detail`, `edit_loan` and `delete_loan` in `loandesk/__init__.py` |
+| Role check on the review queue and decisions | A member acting as a librarian                          | `role_required` in `loandesk/security.py`, applied in `loandesk/__init__.py`                                                                           |
+| CSRF token on every state-changing form      | Cross-site request forgery                              | `CSRFProtect` in `loandesk/extensions.py`                                                                                                              |
+| 500-character limit on loan notes            | Oversized or malformed input                            | `LoanForm` and `NoteForm` in `loandesk/forms.py`                                                                                                       |
+| Salted password hashes                       | Stolen passwords if the database leaks                  | `set_password` in `loandesk/models.py`                                                                                                                 |
+| Status check before edit and delete          | Changing a request a librarian already decided          | `abort(409)` in `edit_loan` and `delete_loan` in `loandesk/__init__.py`                                                                                |
+| Secret key kept in an untracked `.env`       | A secret leaking through Git                            | `.env.example`, `.gitignore` and the `SECRET_KEY` check in `create_app`                                                                                |
 
 ## Testing & Findings
 

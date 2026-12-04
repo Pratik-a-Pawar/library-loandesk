@@ -12,11 +12,69 @@ Planned.
 
 ## Setup
 
-Planned.
+Tested on Windows 11 with PowerShell and Python 3.12. All data is synthetic.
+
+1. Clone the repo and enter it.
+
+```powershell
+git clone https://github.com/Pratik-a-Pawar/library-loandesk.git
+cd library-loandesk
+```
+
+2. Create a virtual environment and install the dependencies.
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+3. Create your own `.env` from the template and set a real secret key.
+
+```powershell
+Copy-Item .env.example .env
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Paste the printed value after `SECRET_KEY=` in `.env`. Never commit this file.
+
+4. Load the demo data and start the app.
+
+```powershell
+python -m flask --app loandesk seed-demo
+python -m flask --app loandesk run
+```
+
+Open http://127.0.0.1:5000 in a browser.
+
+If Windows Smart App Control blocks a SQLAlchemy `.pyd` file, rebuild it as pure Python, then retry step 4.
+
+```powershell
+$env:DISABLE_SQLALCHEMY_CEXT = "1"
+python -m pip install --no-binary sqlalchemy --force-reinstall --no-deps SQLAlchemy==2.1.9
+```
 
 ## Usage
 
-Planned.
+Start the app (Setup, step 4) and open http://127.0.0.1:5000. Every demo account uses the password `Dummy-Pass-123`. It is fake and only meant for a local copy.
+
+| Account       | Role      | What it can do                                                       |
+| ------------- | --------- | -------------------------------------------------------------------- |
+| `member_a`    | member    | Request a book, then edit or delete the request while it is pending. |
+| `librarian_1` | librarian | Open the review queue and approve or reject pending requests.        |
+
+Member flow:
+
+1. Sign in at `/login`.
+2. Open `/loans/new`, pick a book, add a note of up to 500 characters and submit.
+3. Open `/loans` to see your requests. A pending request can be edited or deleted. Once a librarian decides it, it is locked.
+
+Librarian flow:
+
+1. Sign in as `librarian_1`.
+2. Open `/review` and approve or reject a pending request.
+
+A member who opens `/review` gets a 403 error. Signing out is a POST request with a CSRF token, so a link cannot sign you out.
 
 ## Security Improvements
 

@@ -8,7 +8,24 @@ Planned. Filled in as each feature is built and tested.
 
 ## Project Skeleton
 
-Planned.
+Tracked files only. The `.env`, `.venv` and local database stay out of Git.
+
+```text
+library-loandesk/
+  loandesk/
+    __init__.py       app factory, routes and the seed-demo command
+    extensions.py     shared Flask extensions
+    forms.py          login, new request and note forms with length limits
+    models.py         User, Book and Loan tables
+    security.py       (write this line yourself)
+    seed.py           synthetic demo users and books
+    templates/        Jinja pages for the catalogue, login, loans and review
+  tests/              pytest suite, one file per area, plus conftest.py fixtures
+  docs/               requirements.md and design.md
+  .env.example        settings template with a placeholder key
+  requirements.txt    runtime dependencies
+  requirements-dev.txt  test and Bandit tools
+```
 
 ## Setup
 

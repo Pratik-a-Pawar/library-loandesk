@@ -4,7 +4,19 @@ Flask web app for secure web development. Members request books and manage their
 
 ## Features & Security Objectives
 
-Planned. Filled in as each feature is built and tested.
+Members request books and manage their own pending requests. Librarians review the queue and approve or reject them. Each security requirement below has tests you can run on their own.
+
+| ID    | Objective                                          | Response when violated                 | Run its tests                 |
+| ----- | -------------------------------------------------- | -------------------------------------- | ----------------------------- |
+| SR-01 | Signed-out visitors cannot reach loan pages        | 302 redirect to sign in                | `python -m pytest -q -k sr01` |
+| SR-02 | Members reach only their own requests              | 404                                    | `python -m pytest -q -k sr02` |
+| SR-03 | Only librarians decide requests                    | 403                                    | `python -m pytest -q -k sr03` |
+| SR-04 | Every state-changing form needs a valid CSRF token | 400                                    | `python -m pytest -q -k sr04` |
+| SR-05 | Loan notes are limited to 500 characters           | form error, nothing saved              | `python -m pytest -q -k sr05` |
+| SR-06 | Passwords are stored only as salted hashes         | stored value never equals the password | `python -m pytest -q -k sr06` |
+| SR-07 | Only pending requests can be edited or deleted     | 409, row unchanged                     | `python -m pytest -q -k sr07` |
+
+Full requirement wording and test evidence are in `docs/requirements.md`.
 
 ## Project Skeleton
 
@@ -17,7 +29,7 @@ library-loandesk/
     extensions.py     shared Flask extensions
     forms.py          login, new request and note forms with length limits
     models.py         User, Book and Loan tables
-    security.py       Decorator that returns 403 unless the user has the given role 
+    security.py       Decorator that returns 403 unless the user has the given role
     seed.py           synthetic demo users and books
     templates/        Jinja pages for the catalogue, login, loans and review
   tests/              pytest suite, one file per area, plus conftest.py fixtures

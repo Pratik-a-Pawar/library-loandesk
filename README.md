@@ -17,7 +17,7 @@ library-loandesk/
     extensions.py     shared Flask extensions
     forms.py          login, new request and note forms with length limits
     models.py         User, Book and Loan tables
-    security.py       (write this line yourself)
+    security.py       Decorator that returns 403 unless the user has the given role 
     seed.py           synthetic demo users and books
     templates/        Jinja pages for the catalogue, login, loans and review
   tests/              pytest suite, one file per area, plus conftest.py fixtures

@@ -3,6 +3,7 @@ import os
 from flask import Flask, abort, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
+from .audit import record
 from .extensions import csrf, db, login_manager
 from .forms import LoanForm, LoginForm, NoteForm
 from .security import role_required
@@ -57,8 +58,9 @@ def create_app(test_config=None):
 
             if user is not None and user.check_password(form.password.data):
                 login_user(user)
+                record("login", "success", username=user.username)
                 return redirect(url_for("home"))
-
+            record("login", "failure", username=form.username.data)
             error = "Invalid username or password."
 
         return render_template("login.html", form=form, error=error)
@@ -137,11 +139,13 @@ def create_app(test_config=None):
             abort(409)
         loan.status = decision
         db.session.commit()
+        record("loan_decision", decision, target=f"loan:{loan.id}")
         return redirect(url_for("review_queue"))
 
     @app.route("/logout", methods=["POST"])
     @login_required
     def logout():
+        record("logout", "success")
         logout_user()
         return redirect(url_for("login"))
 

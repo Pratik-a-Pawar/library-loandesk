@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from flask_login import UserMixin
 from werkzeug.security import check_password_hash, generate_password_hash
 
@@ -31,4 +33,16 @@ class Loan(db.Model):
 
     user = db.relationship("User")
     book = db.relationship("Book")
+
+class AuditEvent(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    at = db.Column(
+        db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
+    )
+    username = db.Column(db.String(80), nullable=False, default="anonymous")
+    action = db.Column(db.String(40), nullable=False)
+    target = db.Column(db.String(80), nullable=False, default="")
+    outcome = db.Column(db.String(20), nullable=False)
+
+
     

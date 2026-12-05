@@ -7,7 +7,7 @@
 | Log in                      | Allow                   | Allow                     | Allow                 |
 | View the catalogue          | Allow                   | Allow                     | Allow                 |
 | Request a book              | Deny                    | Allow                     | Deny                  |
-| Read loan requests          | Deny                    | Own requests only         | Allow                 |
+| Read loan requests          | Deny                    | Own requests only         | Pending Requests Only |
 | Edit the note on a request  | Deny                    | Own pending requests only | Deny                  |
 | Delete a request            | Deny                    | Own pending requests only | Deny                  |
 | Approve or reject a request | Deny                    | Deny                      | Pending requests only |
@@ -27,8 +27,9 @@ Each requirement describes an outcome that can be checked with a pass or fail re
 | SR-05 | Input validation         | The server shall reject a create or edit submission if its loan note exceeds 500 characters.                                                                                                                                     | Submit an otherwise valid form with a 500-character note and confirm it saves. Repeat with 501 characters. Expect a note-field error and confirm no new record was created or existing note changed. Check both forms.                                                                                                                                                     | Verified |
 | SR-06 | Credential storage       | The app shall store every user password only as a salted hash and never as plain text.                                                                                                                                           | Create two dummy accounts with the same password. Read both stored password values from the database. Expect neither to equal the password, and expect the two stored values to differ from each other.                                                                                                                                                                    | Verified |
 | SR-07 | Request lifecycle        | The app shall allow a member to edit the note on or delete their own loan request only while its status is `pending`. For an `approved` or `rejected` request, the app shall return HTTP 409 and leave the stored row unchanged. | As a member, edit the note on your own pending request and confirm the new note is saved. Then delete the request and confirm its row is removed. Attempt both actions on your own approved and rejected requests, using a valid CSRF token for each submission. Expect HTTP 409 for all four attempts and confirm both rows still exist with their original values.       | Verified |
+| SR-08 | Audit logging            | The app shall write one audit event for each sign-in, sign-out, denied role, denied ownership check, loan creation, edit, deletion and librarian decision, and shall never store a password in an event.                         | Perform each action with dummy accounts, then read the audit rows from the test database. Expect one event per action with the correct user and action name. Fail a sign-in with a typed password and confirm the password appears nowhere in the stored event.                                                                                                            | Verified |
 
-### Test evidence (4 Dec 2026, `python -m pytest -q`: 76 passed)
+### Test evidence (5 Dec 2026, `python -m pytest -q`: 82 passed)
 
 - SR-01: test_sr01_signed_out_page_redirects_to_sign_in, test_sr01_signed_out_form_redirects_and_changes_nothing
 - SR-02: test_sr02_other_members_request_is_hidden_with_valid_token
@@ -37,6 +38,7 @@ Each requirement describes an outcome that can be checked with a pass or fail re
 - SR-05: test_sr05_edit_note_length_boundary, test_sr05_edit_too_long_note_shows_field_error, test_sr05_new_note_length_boundary, test_sr05_new_too_long_note_shows_field_error
 - SR-06: test_sr06_same_password_gives_different_stored_hashes
 - SR-07: test_sr07_pending_request_can_be_edited, test_sr07_pending_request_can_be_deleted, test_sr07_decided_request_is_locked
+- SR-08: test_record_writes_one_event, test_login_success_and_failure_are_audited_without_the_password, test_logout_is_audited_with_the_user, test_denied_role_and_librarian_decision_are_audited, test_other_members_loan_is_audited_as_not_visible, test_create_edit_and_delete_are_audited
 
 Static scan: Bandit 1.9.4 on `loandesk`, no open findings. One accepted: B105, the synthetic demo password in `seed.py`.
 

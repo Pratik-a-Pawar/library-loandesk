@@ -80,6 +80,7 @@ def create_app(test_config=None):
             db.select(Loan).filter_by(id=loan_id, user_id=current_user.id)
         )
         if loan is None:
+            record("loan_not_visible", "404", target=f"loan:{loan_id}")
             abort(404)
         return render_template("loan_detail.html", loan=loan)
 
@@ -91,6 +92,7 @@ def create_app(test_config=None):
             db.select(Loan).filter_by(id=loan_id, user_id=current_user.id)
         )
         if loan is None:
+            record("loan_not_visible", "404", target=f"loan:{loan_id}")
             abort(404)
         if loan.status != "pending":
             abort(409)
@@ -98,6 +100,7 @@ def create_app(test_config=None):
         if form.validate_on_submit():
             loan.note = form.note.data or ""
             db.session.commit()
+            record("loan_edit", "success", target=f"loan:{loan.id}")
             return redirect(url_for("loan_detail", loan_id=loan.id))
         return render_template("loan_edit.html", loan=loan, form=form)
 
@@ -109,11 +112,13 @@ def create_app(test_config=None):
             db.select(Loan).filter_by(id=loan_id, user_id=current_user.id)
         )
         if loan is None:
+            record("loan_not_visible", "404", target=f"loan:{loan_id}")
             abort(404)
         if loan.status != "pending":
             abort(409)
         db.session.delete(loan)
         db.session.commit()
+        record("loan_delete", "success", target=f"loan:{loan_id}")
         return redirect(url_for("loans"))
 
     @app.route("/review")
@@ -166,6 +171,7 @@ def create_app(test_config=None):
             )
             db.session.add(loan)
             db.session.commit()
+            record("loan_create", "success", target=f"loan:{loan.id}")
             return redirect(url_for("loans"))
         return render_template("loan_new.html", form=form)
 
